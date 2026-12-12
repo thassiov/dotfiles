@@ -4,10 +4,13 @@ description: SSH and remote command execution on grid.local hosts
 commands:
   - name: grid ssh
     command: grid
-    args: ["ssh"]
-    description: SSH to a host by name (prompts for host)
+    args: ["ssh", "{{host}}"]
+    description: SSH to a host by name
+    placeholders:
+      host:
+        source: "grid hosts list 2>/dev/null | awk 'NR>2 && $1 !~ /^time=/ {print $1}'"
 
   - name: grid exec
     command: grid
-    args: ["exec"]
-    description: Run command on all PVE hosts (prompts for command)
+    args: ["exec", "{{command}}"]
+    description: Run a command on all PVE hosts

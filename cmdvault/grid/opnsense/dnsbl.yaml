@@ -4,17 +4,17 @@ description: DNS blocklist (ad blocking) management
 commands:
   - name: grid dnsbl status
     command: grid
-    args: ["dnsbl", "status"]
+    args: ["opnsense", "dnsbl", "status"]
     description: Show DNSBL ad-blocking status and stats
 
   - name: grid dnsbl enable
     command: grid
-    args: ["dnsbl", "enable"]
+    args: ["opnsense", "dnsbl", "enable"]
     description: Enable ad blocking
 
   - name: grid dnsbl disable
     command: grid
-    args: ["dnsbl", "disable"]
+    args: ["opnsense", "dnsbl", "disable"]
     description: Disable ad blocking
 
   # NOTE: The following subcommands don't exist in the grid script yet.

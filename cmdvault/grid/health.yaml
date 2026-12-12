@@ -29,7 +29,7 @@ commands:
 
   - name: grid list
     command: grid
-    args: ["list"]
+    args: ["hosts", "list"]
     description: List all known hosts
 
   - name: grid inventory
@@ -39,5 +39,8 @@ commands:
 
   - name: grid info
     command: grid
-    args: ["info"]
-    description: Show detailed info for a host (prompts for host)
+    args: ["hosts", "show", "{{host}}"]
+    description: Show detailed info for a host
+    placeholders:
+      host:
+        source: "grid hosts list 2>/dev/null | awk 'NR>2 && $1 !~ /^time=/ {print $1}'"

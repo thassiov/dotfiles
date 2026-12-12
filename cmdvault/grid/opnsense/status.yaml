@@ -11,30 +11,28 @@ commands:
 
   - name: grid gateways
     command: grid
-    args: ["gateways"]
+    args: ["opnsense", "gateways"]
     description: Gateway status from OPNsense
 
   - name: grid leases
     command: grid
-    args: ["leases"]
+    args: ["opnsense", "leases", "list"]
     description: DHCP leases (all)
 
   - name: grid online
     command: grid
-    args: ["online"]
+    args: ["opnsense", "online"]
     description: Online devices only
 
   - name: grid dns
     command: grid
-    args: ["dns"]
+    args: ["opnsense", "dns", "stats"]
     description: DNS statistics (Unbound)
 
   - name: grid traffic
     command: grid
-    args: ["traffic"]
+    args: ["opnsense", "traffic"]
     description: Top traffic by host
 
-  - name: grid opnsense-api
-    command: grid
-    args: ["opnsense-api"]
-    description: Raw OPNsense API call (prompts for method and endpoint)
+  # NOTE: "grid opnsense-api" was removed: the grid CLI has no such command. Use grid opnsense status, gateways, leases,
+  # online, dns, traffic or diag.

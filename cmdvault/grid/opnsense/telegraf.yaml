@@ -12,12 +12,9 @@ commands:
     args: ["telegraf", "enable"]
     description: Enable Telegraf metrics service
 
-  - name: grid telegraf input
+  - name: grid telegraf disable
     command: grid
-    args: ["telegraf", "input"]
-    description: Configure Telegraf input (prompts for input name and enabled)
+    args: ["telegraf", "disable"]
+    description: Disable Telegraf metrics service
 
-  - name: grid telegraf output
-    command: grid
-    args: ["telegraf", "output"]
-    description: Configure Telegraf output settings
+  # NOTE: "grid telegraf input" and "grid telegraf output" were removed: the grid CLI has no such commands.
