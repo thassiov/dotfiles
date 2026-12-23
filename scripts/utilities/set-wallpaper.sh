@@ -47,4 +47,4 @@ if [[ $matched -eq 3 ]]; then
     exit 0
 fi
 
-feh --no-fehbg --bg-scale "$DEFAULT_WALLPAPER"
+feh --no-fehbg --bg-max "$DEFAULT_WALLPAPER"
