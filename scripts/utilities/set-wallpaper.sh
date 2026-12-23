@@ -1,45 +1,50 @@
 #!/bin/bash
-# Set wallpaper(s) on connected monitors. Multi-screen layouts get per-monitor
-# wallpapers; otherwise a single wallpaper is applied to all outputs.
+# Set wallpaper(s) on connected monitors. When the three external screens are present,
+# each gets its own wallpaper; any other screen (the laptop panel) gets the default.
+# Screens are recognised by size, not output name, so it works on any dock port.
 
 WALLPAPER_DIR="$HOME/.dotfiles/wallpaper"
 DEFAULT_WALLPAPER="$WALLPAPER_DIR/Dark-Wallpapers-HD-Free-download.jpg"
 
-mapfile -t ACTIVE < <(xrandr --listmonitors | tail -n +2 | awk '{print $NF}')
+# The images are mirrored (flipped horizontally) for the inverted layout: dualup on the left, small on the right.
+# Size (as reported by `xrandr --listmonitors`, after rotation) -> wallpaper
+#   2560x2880 dualup (square/portrait)  -> right
+#   2560x1440 big monitor (primary)     -> center
+#   1080x1920 portable monitor, rotated -> left
+declare -A BY_SIZE=(
+    [2560x2880]="$WALLPAPER_DIR/wallpaper-triple-screen-right-mirrored.png"
+    [2560x1440]="$WALLPAPER_DIR/wallpaper-triple-screen-center-mirrored.png"
+    [1080x1920]="$WALLPAPER_DIR/wallpaper-triple-screen-left-mirrored.png"
+)
 
-has_output() {
-    local target="$1" out
-    for out in "${ACTIVE[@]}"; do
-        [[ "$out" == "$target" ]] && return 0
-    done
-    return 1
-}
-
-# Triple-screen layout (smallmonitor-bigmonitor-dualup-resized-left-port):
-# DP-1-3 = portable monitor on the left (portrait),
-# DP-1-1 = big monitor in the center (primary, landscape),
-# DP-1-2 = dualup monitor on the right (square/portrait).
-if has_output DP-1-1 && has_output DP-1-2 && has_output DP-1-3; then
-    declare -A MAP=(
-        [DP-1-1]="$WALLPAPER_DIR/wallpaper-triple-screen-center.png"
-        [DP-1-2]="$WALLPAPER_DIR/wallpaper-triple-screen-right.png"
-        [DP-1-3]="$WALLPAPER_DIR/wallpaper-triple-screen-left.png"
-    )
-    # feh consumes positional args in `xrandr --listmonitors` order, so build
-    # the arg list from ACTIVE to stay correct regardless of listing order.
-    args=()
-    for out in "${ACTIVE[@]}"; do
-        [[ -n "${MAP[$out]:-}" && -f "${MAP[$out]}" ]] && args+=("${MAP[$out]}")
-    done
-    if [[ ${#args[@]} -eq 3 ]]; then
-        feh --no-fehbg --bg-max "${args[@]}"
-        exit 0
+# feh consumes positional args in `xrandr --listmonitors` order, so build the
+# arg list in that same order.
+args=()
+matched=0
+while read -r _ _ geometry _; do
+    if [[ "$geometry" =~ ^([0-9]+)/[0-9]+x([0-9]+)/[0-9]+ ]]; then
+        size="${BASH_REMATCH[1]}x${BASH_REMATCH[2]}"
+    else
+        size=""
     fi
-fi
+    wallpaper="${BY_SIZE[$size]:-}"
+    if [[ -n "$wallpaper" && -f "$wallpaper" ]]; then
+        args+=("$wallpaper")
+        matched=$((matched + 1))
+    else
+        args+=("$DEFAULT_WALLPAPER")
+    fi
+done < <(xrandr --listmonitors | tail -n +2)
 
-if [[ -f "$DEFAULT_WALLPAPER" ]]; then
-    feh --no-fehbg --bg-scale "$DEFAULT_WALLPAPER"
-else
+if [[ ! -f "$DEFAULT_WALLPAPER" ]]; then
     echo "Error: Wallpaper file not found at $DEFAULT_WALLPAPER" >&2
     exit 1
 fi
+
+# All three external screens found: per-monitor wallpapers (plus the default on the laptop).
+if [[ $matched -eq 3 ]]; then
+    feh --no-fehbg --bg-max "${args[@]}"
+    exit 0
+fi
+
+feh --no-fehbg --bg-scale "$DEFAULT_WALLPAPER"
